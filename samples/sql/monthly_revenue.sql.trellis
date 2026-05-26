@@ -1,0 +1,34 @@
+@owner: AnalyticsTeam
+@stability: stable
+@layer: reporting
+@since: 2025-11-04
+@reviewed: 2026-03-15
+
+Feature: Monthly Revenue
+  "Recognized revenue per calendar month, in each invoice's settlement currency."
+
+  Provides:
+    - View: analytics.monthly_revenue @source("symbol:monthly_revenue")
+
+  Consumes:
+    - Table: billing.payments (must carry: amount_minor, status, captured_at, invoice_id)
+    - Table: billing.invoices (must carry: id, currency, status)
+
+  Invariants:
+    - Revenue MUST count only 'captured' payments against 'paid' invoices
+    - Months MUST be bucketed in UTC
+    - Amounts MUST stay in minor units; the view MUST NOT convert currencies
+
+  OutOfScope:
+    - Refund netting (handled by View: analytics.net_revenue)
+    - Conversion to a single reporting currency (handled by View: analytics.revenue_usd)
+
+  Scenario (happy-path): A captured payment on a paid invoice
+    Given a captured payment of 1000 minor units on a paid USD invoice in March
+    When monthly_revenue is queried
+    Then March / USD revenue includes those 1000 minor units
+
+  Scenario (edge): A pending payment
+    Given a payment with status 'pending'
+    When monthly_revenue is queried
+    Then that payment MUST NOT contribute to any month's revenue

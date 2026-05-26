@@ -1,0 +1,34 @@
+@owner: BillingTeam
+@stability: stable
+@layer: domain
+@since: 2025-11-04
+@reviewed: 2026-03-15
+
+Feature: Proration
+  "Computes the credit or charge owed when a subscription changes plan mid-period."
+
+  Provides:
+    - billing.Proration.Calculate @source("symbol:Calculate") -> Money | error
+
+  Consumes:
+    - billing.Period (must carry: Start, End)
+    - billing.roundHalfUp @source("symbol:roundHalfUp") -> int64
+
+  Invariants:
+    - The result MUST be denominated in the period's currency
+    - A downgrade with time remaining MUST yield a credit (negative Money)
+    - Calculate MUST NOT read the wall clock directly; time enters through the injected now()
+
+  OutOfScope:
+    - Applying the proration to an invoice (handled by billing.Invoice.Apply)
+    - Currency conversion (handled by fx.Convert)
+
+  Scenario (happy-path): Upgrade halfway through the period
+    Given a monthly period that is 50% elapsed
+    When Calculate is called with a higher newPlan
+    Then it returns a positive charge for the remaining half
+
+  Scenario (negative): Inverted period bounds
+    Given a Period whose End precedes its Start
+    When Calculate is called
+    Then it MUST return ErrInvalidPeriod

@@ -1,0 +1,62 @@
+{{ define "main" }}
+  {{ $data := site.Data.codesamples }}
+
+  {{/* Page header */}}
+  <header class="max-w-3xl border-b border-sage-200 pb-10 mb-12">
+    {{ with .Params.kicker }}<p class="eyebrow mb-5">{{ . }}</p>{{ end }}
+    <h1 class="font-serif text-5xl leading-tight text-sage-950 md:text-6xl">{{ .Title }}</h1>
+    {{ with .Params.summary }}<p class="mt-6 font-body text-xl leading-9 text-sage-700">{{ . }}</p>{{ end }}
+  </header>
+
+  {{/* Optional prose intro from the content file */}}
+  {{ with .Content }}
+    <div class="prose prose-lg max-w-3xl mb-12">{{ . }}</div>
+  {{ end }}
+
+  {{/* ── Side-by-side comparison ─────────────────────────────── */}}
+  {{/* Per-language rules: which radio reveals which panel / lights which tab. */}}
+  <style>
+    {{- range $data.order }}
+    #cmp-{{ . }}:checked ~ .cmp-panels .cmp-panel--{{ . }} { display: block; }
+    #cmp-{{ . }}:checked ~ .cmp-tabs label[for="cmp-{{ . }}"] {
+      color: var(--color-sage-950);
+      border-bottom-color: #059669;
+    }
+    {{- end }}
+  </style>
+
+  <section class="cmp" aria-label="Trellis sidecars across languages">
+    {{ range $i, $id := $data.order }}
+      <input type="radio" name="cmp-lang" id="cmp-{{ $id }}" class="cmp-radio"{{ if eq $i 0 }} checked{{ end }}>
+    {{ end }}
+
+    <div class="cmp-tabs" role="tablist">
+      {{ range $data.order }}
+        {{ $s := index $data.samples . }}
+        <label for="cmp-{{ . }}" class="cmp-tab">{{ $s.label }}</label>
+      {{ end }}
+    </div>
+
+    <div class="cmp-panels">
+      {{ range $data.order }}
+        {{ $s := index $data.samples . }}
+        <div class="cmp-panel cmp-panel--{{ . }}">
+          <div class="cmp-grid">
+            <figure class="cmp-pane">
+              <figcaption class="cmp-filename">{{ $s.sourceFile }}</figcaption>
+              {{ $s.sourceHtml | safeHTML }}
+            </figure>
+            <figure class="cmp-pane">
+              <figcaption class="cmp-filename cmp-filename--trellis">{{ $s.sidecarFile }}</figcaption>
+              {{ $s.sidecarHtml | safeHTML }}
+            </figure>
+          </div>
+          <p class="cmp-legend">
+            <span class="cmp-legend-key">left</span> the code &middot;
+            <span class="cmp-legend-key cmp-legend-key--trellis">right</span> its <code>.trellis</code> sidecar — the intent both you and an agent read before touching the code.
+          </p>
+        </div>
+      {{ end }}
+    </div>
+  </section>
+{{ end }}

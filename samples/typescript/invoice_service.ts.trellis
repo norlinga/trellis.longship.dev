@@ -1,0 +1,38 @@
+@owner: BillingTeam
+@stability: stable
+@layer: application
+@since: 2025-11-04
+@reviewed: 2026-03-15
+
+Feature: Invoice Service
+  "Creates open invoices for customers and announces them to the rest of the system."
+
+  Provides:
+    - billing.InvoiceService.createInvoice @source("symbol:createInvoice") -> InvoiceDTO
+    - Type: Billing.InvoiceDTO @source("symbol:InvoiceDTO")
+    - Event: invoice.created
+
+  Consumes:
+    - ApiClient: Platform.post -> InvoiceDTO
+    - billing.events.publish @source("symbol:publish")
+
+  Invariants:
+    - amountDue MUST be positive minor units
+    - Every created invoice MUST start in the 'open' status
+    - invoice.created MUST be published only after the invoice persists
+
+  OutOfScope:
+    - Charging the customer (handled by billing.PaymentService.charge)
+    - Dunning and retries (handled by billing.DunningJob)
+
+  Scenario (happy-path): Create an open invoice
+    Given a customer and a positive amountDue
+    When createInvoice is called
+    Then it persists an 'open' invoice
+    And it publishes invoice.created with the new invoice id
+
+  Scenario (negative): Non-positive amount
+    Given an amountDue of 0
+    When createInvoice is called
+    Then it MUST raise a RangeError
+    And it MUST NOT publish invoice.created

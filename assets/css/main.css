@@ -81,6 +81,68 @@
   }
 }
 
+/* ── Side-by-side code comparison (PoC) ──────────────────── */
+@layer components {
+  .cmp-radio {
+    @apply sr-only;
+  }
+
+  .cmp-tabs {
+    @apply mb-6 flex flex-wrap gap-1 border-b border-sage-200;
+  }
+
+  .cmp-tab {
+    @apply cursor-pointer px-4 py-2 font-body text-sm font-medium text-sage-500 transition-colors hover:text-sage-900;
+    margin-bottom: -1px;
+    border-bottom: 2px solid transparent;
+  }
+
+  .cmp-panel {
+    display: none;
+  }
+
+  .cmp-grid {
+    @apply grid items-start gap-4 md:grid-cols-2;
+  }
+
+  .cmp-pane {
+    @apply m-0 overflow-hidden rounded-lg;
+    border: 1px solid rgba(0, 0, 0, 0.4);
+  }
+
+  .cmp-filename {
+    @apply px-4 py-2 font-mono text-xs text-slate-400;
+    background: #1b1f23;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .cmp-filename--trellis {
+    @apply text-emerald-400;
+  }
+
+  .cmp-pane .shiki {
+    @apply m-0 overflow-x-auto p-4;
+    font-size: 0.8rem;
+    line-height: 1.65;
+  }
+
+  .cmp-legend {
+    @apply mt-4 font-body text-sm leading-7 text-sage-500;
+  }
+
+  .cmp-legend code {
+    @apply font-mono text-sage-700;
+  }
+
+  .cmp-legend-key {
+    @apply font-semibold text-sage-700;
+  }
+
+  .cmp-legend-key--trellis {
+    @apply text-emerald-700;
+  }
+}
+
 /* ── Hugo Chroma highlight wrapper ───────────────────────── */
 .prose .highlight {
   border-radius: 0.5rem;

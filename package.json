@@ -3,10 +3,13 @@
   "private": true,
   "scripts": {
     "build:css": "tailwindcss -i ./assets/css/main.css -o ./static/styles/site.css --minify",
-    "dev:css": "tailwindcss -i ./assets/css/main.css -o ./static/styles/site.css --watch"
+    "dev:css": "tailwindcss -i ./assets/css/main.css -o ./static/styles/site.css --watch",
+    "build:highlight": "node scripts/highlight.mjs",
+    "build": "npm run build:highlight && npm run build:css"
   },
   "devDependencies": {
     "@tailwindcss/typography": "latest",
+    "shiki": "latest",
     "tailwindcss": "latest"
   }
 }

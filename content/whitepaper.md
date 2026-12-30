@@ -219,8 +219,8 @@ The piece that closes the loop is a skill injected into the agent's working set 
 
 **Before creating any new file under a managed directory, you MUST:**
 
-1. Run `trellis graph search "<verb-noun of intended addition>"` to find existing units with similar `Provides:` entries.  
-2. If any match exceeds 70% semantic similarity, STOP and surface the match to the user with the question: "This appears related to `<existing unit>`. Should I extend it instead of creating new?"  
+1. Search existing sidecars for similar `Provides:` handles — build the graph with `trellis graph build` and inspect it for a unit that already covers the intended behavior.  
+2. If a plausible match exists, STOP and surface it to the user with the question: "This appears related to `<existing unit>`. Should I extend it instead of creating new?"  
 3. If creating new is confirmed, write the `.trellis` file FIRST and surface it for review before writing implementation.  
 4. After implementation passes tests, update the `@reviewed:` date on the sidecar.
 

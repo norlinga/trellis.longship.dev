@@ -58,6 +58,10 @@ The machine-readable metadata at the top of a `.trellis` file. Trellis frontmatt
 
 The general style of the Trellis body syntax. Trellis borrows the readable `Given` / `When` / `Then` structure from Gherkin, but extends it with its own structural sections and scenario-kind tags.
 
+## Handle
+
+The stable identity of a contract — the first structured token of each `Provides:` or `Consumes:` entry, and the key Trellis matches to connect what one unit provides to what another consumes. A handle answers "what named contract is this?", not "where is the code?" (that is the [source anchor](#source-anchor)). Authoring a handle is interpretive; once declared, matching is exact, case-sensitive, and never normalized. Handles are the most important primitive in Trellis — the graph, linter, and editor features are all built on them. See the dedicated [Handles](/handles/) reference for the full treatment, including language-specific conventions.
+
 ## Happy-Path Scenario
 
 A scenario kind used for the primary successful flow of a unit. It describes what should happen when the expected inputs and preconditions are satisfied.
@@ -121,6 +125,10 @@ The tag attached to a Trellis scenario, such as `happy-path`, `negative`, or `ed
 ## Sidecar
 
 The `.trellis` file that sits next to a source file and describes that unit's intent. In Trellis, the sidecar is not just documentation; it is a structured artifact meant to be read by humans, agents, CI, and editor tooling.
+
+## Source Anchor
+
+The optional `@source("kind:target")` locator attached to a `Provides:` entry, after the [handle](#handle) and before the description. It records where the implementation currently lives (`symbol:`, `label:`, `line:`, …) so tools like jump-to-definition can navigate to it. The source anchor is metadata — it never participates in handle matching, which is exactly what lets a handle stay stable when the implementation moves.
 
 ## Stability
 

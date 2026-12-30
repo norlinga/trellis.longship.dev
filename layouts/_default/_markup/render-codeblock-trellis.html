@@ -1,0 +1,23 @@
+{{- /*
+  Codeblock render hook for ```trellis fences.
+
+  Trellis has no Chroma lexer, and Shiki (which highlights the .trellis grammar
+  everywhere else on this site) can't run inside Hugo. So scripts/highlight.mjs
+  pre-renders every ```trellis fence in content/ to data/trellis_snippets.json,
+  keyed by sha256 of the fence body. Here we hash the same body and emit the
+  matching pre-rendered HTML.
+
+  Hash + normalization MUST match scripts/highlight.mjs exactly:
+    node: sha256(code.replace(/\n+$/, ""))   hugo: sha256 (strings.TrimRight "\n" .Inner)
+
+  A miss (snippet edited but build:highlight not re-run) degrades to a plain
+  <pre> rather than failing the build.
+*/ -}}
+{{- $code := strings.TrimRight "\n" .Inner -}}
+{{- $key := sha256 $code -}}
+{{- with index site.Data.trellis_snippets $key -}}
+  {{- . | safeHTML -}}
+{{- else -}}
+  {{- warnf "render-codeblock-trellis: no pre-rendered snippet for this fence (run `npm run build:highlight`). Page: %s" $.Page.Path -}}
+  <pre class="shiki github-dark" style="background-color:#24292e;color:#e1e4e8" tabindex="0"><code>{{- $code -}}</code></pre>
+{{- end -}}

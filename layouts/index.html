@@ -1,78 +1,113 @@
 {{ define "main" }}
+  {{ $data := site.Data.codesamples }}
 
-  {{/* ── Hero ──────────────────────────────────────────────── */}}
+  {{/* ── Hero: the problem first ───────────────────────────────── */}}
   <section class="pb-20 md:pb-28">
     <h1 class="font-serif text-5xl leading-[1.06] tracking-tight text-sage-950 md:text-7xl lg:text-8xl max-w-4xl">
       Durable intent for AI-assisted codebases.
     </h1>
     <p class="mt-9 max-w-2xl font-body text-xl leading-9 text-sage-700">
-      Trellis is a specification format and tooling layer that pairs each unit of source code with a structured sidecar capturing what the unit is for, what it provides, what it consumes, and what it must not do — a first-class artifact that humans and AI agents can both reason over before a change is made.
+      AI assistance makes the first weeks fast and the later months expensive. An agent adds the module that already existed, rewrites the unit that only needed a tweak, lets intent and code drift — each change locally reasonable, the sum globally bad. The cause isn't model capability; it's that nothing tells the agent what <em>this unit</em> is for before it edits <em>this unit</em>.
+    </p>
+    <p class="mt-7 max-w-2xl font-body text-xl leading-9 text-sage-950 font-medium">
+      Trellis pairs every unit of code with a sidecar that states its intent — an invitation for humans and agents alike to understand a unit before they change it.
     </p>
   </section>
 
-  {{/* ── Audience section ───────────────────────────────────────── */}}
+  {{/* ── The artifact, shown ───────────────────────────────────── */}}
   <section class="border-t border-sage-200 pt-16 md:pt-20">
-    <h2 class="font-serif text-4xl text-sage-950 mb-5 md:text-5xl max-w-3xl">Compelling at every level of the stack.</h2>
-    <p class="font-body text-xl leading-9 text-sage-700 max-w-2xl mb-12">
-      Whether you're a solo developer managing an AI-assisted project or an enterprise architect responsible for system-wide coherence across dozens of teams, Trellis addresses the problems that matter at your level. The stories below are coming.
+    <h2 class="font-serif text-4xl text-sage-950 mb-5 md:text-5xl max-w-3xl">One contract, beside the code.</h2>
+    <p class="font-body text-xl leading-9 text-sage-700 max-w-2xl mb-10">
+      A <code class="font-mono text-lg text-sage-900">.trellis</code> sidecar states a unit's contract: what it <strong class="font-semibold text-sage-900">provides</strong>, what it <strong class="font-semibold text-sage-900">consumes</strong>, what must <strong class="font-semibold text-sage-900">always be true</strong>, and what is <strong class="font-semibold text-sage-900">explicitly not its job</strong> — identical in structure from language to language. Idiomatic source on the left; its sidecar on the right, highlighted by the same grammar that ships in the editor extension, not faked for the page.
     </p>
 
-    <div class="grid gap-5 md:grid-cols-2">
+    {{/* Per-language rules: which radio reveals which panel / lights which tab. */}}
+    <style>
+      {{- range $data.order }}
+      #cmp-{{ . }}:checked ~ .cmp-panels .cmp-panel--{{ . }} { display: block; }
+      #cmp-{{ . }}:checked ~ .cmp-tabs label[for="cmp-{{ . }}"] {
+        color: var(--color-sage-950);
+        border-bottom-color: #059669;
+      }
+      {{- end }}
+    </style>
 
-      <article class="section-card">
-        <p class="eyebrow mb-4">For solo developers &amp; individual contributors</p>
-        <h3 class="font-serif text-2xl text-sage-950 leading-snug">
-          Keeping a fast-moving codebase coherent when you're the only one in it
-        </h3>
-        <p class="mt-4 font-body leading-8 text-sage-600">
-          Trellis at the unit level: how a sidecar file disciplines an AI agent, prevents duplication and drift, and keeps intent legible as the codebase grows under AI-assisted pressure.
-        </p>
-        <p class="mt-7 font-body text-sm text-sage-400 italic">This story is coming.</p>
-      </article>
+    <div class="cmp" aria-label="Trellis sidecars across languages">
+      {{ range $i, $id := $data.order }}
+        <input type="radio" name="cmp-lang" id="cmp-{{ $id }}" class="cmp-radio"{{ if eq $i 0 }} checked{{ end }}>
+      {{ end }}
 
-      <article class="section-card">
-        <p class="eyebrow mb-4">For engineering teams</p>
-        <h3 class="font-serif text-2xl text-sage-950 leading-snug">
-          Staying aligned when the whole team is shipping with AI assistance
-        </h3>
-        <p class="mt-4 font-body leading-8 text-sage-600">
-          How Trellis changes team-level AI workflows, code review practices, and architectural discipline — addressing the failure modes that compound when many agents operate across a shared codebase.
-        </p>
-        <p class="mt-7 font-body text-sm text-sage-400 italic">This story is coming.</p>
-      </article>
+      <div class="cmp-tabs" role="tablist">
+        {{ range $data.order }}
+          {{ $s := index $data.samples . }}
+          <label for="cmp-{{ . }}" class="cmp-tab">{{ $s.label }}</label>
+        {{ end }}
+      </div>
 
-      <article class="section-card">
-        <p class="eyebrow mb-4">For staff engineers &amp; architects</p>
-        <h3 class="font-serif text-2xl text-sage-950 leading-snug">
-          Enforcing the rules that matter most across languages and teams
-        </h3>
-        <p class="mt-4 font-body leading-8 text-sage-600">
-          A uniform sidecar format as a polyglot substrate for architectural enforcement — layer boundaries, bounded contexts, and stability tiers — mechanically, in CI, without relying on reviewer vigilance.
-        </p>
-        <p class="mt-7 font-body text-sm text-sage-400 italic">This story is coming.</p>
-      </article>
-
-      <article class="section-card">
-        <p class="eyebrow mb-4">For engineering leaders &amp; organizations</p>
-        <h3 class="font-serif text-2xl text-sage-950 leading-snug">
-          Scaling AI-assisted development without losing architectural coherence
-        </h3>
-        <p class="mt-4 font-body leading-8 text-sage-600">
-          Trellis as organizational infrastructure: policy packs, ownership-aware change analysis, drift dashboards, and the case for a shared intent substrate across an engineering portfolio.
-        </p>
-        <p class="mt-7 font-body text-sm text-sage-400 italic">This story is coming.</p>
-      </article>
-
+      <div class="cmp-panels">
+        {{ range $data.order }}
+          {{ $s := index $data.samples . }}
+          <div class="cmp-panel cmp-panel--{{ . }}">
+            <div class="cmp-grid">
+              <figure class="cmp-pane">
+                <figcaption class="cmp-filename">{{ $s.sourceFile }}</figcaption>
+                {{ $s.sourceHtml | safeHTML }}
+              </figure>
+              <figure class="cmp-pane">
+                <figcaption class="cmp-filename cmp-filename--trellis">{{ $s.sidecarFile }}</figcaption>
+                {{ $s.sidecarHtml | safeHTML }}
+              </figure>
+            </div>
+            <p class="cmp-legend">
+              <span class="cmp-legend-key">left</span> the code &middot;
+              <span class="cmp-legend-key cmp-legend-key--trellis">right</span> its <code>.trellis</code> sidecar — the intent both you and an agent read before touching the code.
+            </p>
+          </div>
+        {{ end }}
+      </div>
     </div>
   </section>
 
   {{/* ── Core thesis ─────────────────────────────────────────── */}}
-  <section class="mt-12">
+  <section class="mt-16 md:mt-20">
     <div class="rounded-lg bg-sage-950 px-10 py-12 md:px-14 md:py-14">
       <p class="font-body text-xs font-semibold uppercase tracking-[0.22em] text-emerald-400 mb-6">Core Thesis</p>
       <blockquote class="font-serif text-2xl leading-relaxed text-white/90 md:text-3xl md:leading-relaxed max-w-3xl">
         "Tests verify behavior. Code embodies behavior. Trellis preserves <em>intent</em> — as a reviewable, version-controlled artifact that both humans and agents can reason over before a change is made."
       </blockquote>
+    </div>
+  </section>
+
+  {{/* ── Reading paths ───────────────────────────────────────── */}}
+  <section class="mt-16 md:mt-20 border-t border-sage-200 pt-16 md:pt-20">
+    <h2 class="font-serif text-4xl text-sage-950 mb-10 md:text-5xl max-w-3xl">Read further.</h2>
+
+    <div class="grid gap-5 md:grid-cols-3">
+
+      <a href="/whitepaper/" class="section-card group block">
+        <p class="eyebrow mb-4">Whitepaper</p>
+        <h3 class="font-serif text-2xl text-sage-950 leading-snug transition-colors group-hover:text-emerald-700">The full case</h3>
+        <p class="mt-4 font-body leading-8 text-sage-600">
+          The problem, the format, the tooling model, and the argument for Trellis as an architectural substrate.
+        </p>
+      </a>
+
+      <a href="/faq/" class="section-card group block">
+        <p class="eyebrow mb-4">FAQ</p>
+        <h3 class="font-serif text-2xl text-sage-950 leading-snug transition-colors group-hover:text-emerald-700">The strongest objections</h3>
+        <p class="mt-4 font-body leading-8 text-sage-600">
+          The hardest arguments against Trellis, stated in their strongest form, with the most honest responses.
+        </p>
+      </a>
+
+      <a href="/quickstart/" class="section-card group block">
+        <p class="eyebrow mb-4">Get Started</p>
+        <h3 class="font-serif text-2xl text-sage-950 leading-snug transition-colors group-hover:text-emerald-700">Try it on real code</h3>
+        <p class="mt-4 font-body leading-8 text-sage-600">
+          Install the CLI, wire up your editor, add the agent skill, and write your first sidecar on one real change.
+        </p>
+      </a>
+
     </div>
   </section>
 
